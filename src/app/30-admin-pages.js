@@ -304,7 +304,7 @@ function chartShopSheet(id){
 function photoSheet(id){ openSheet(`<div style="text-align:center"><img src="${imgUrl(id)}" alt="" style="max-width:100%;max-height:75vh;border-radius:12px"></div>${chartReturn?`<button class="btn block ghost" data-act="chartShop" data-id="${esc(chartReturn)}" style="margin-top:12px">${ic('back',18)} 返回</button>`:''}`); }
 let profDraft=null;
 const PROF_MAX={shop:5,bna:5};
-function profileForm(keep){
+function shopProfileForm(keep){
   const b=(S.chart||[]).find(x=>x.id===STAFF.branch)||{intro:'',shop:[],bna:[]};
   if(!keep) profDraft={intro:b.intro||'',shop:[...(b.shop||[])],bna:[...(b.bna||[])],avatar:b.avatar||null};
   const grid=k=>`<div class="gal edit">${profDraft[k].map((id,i)=>`<div class="gph"><img src="${imgUrl(id)}" alt=""><button type="button" class="gx" data-act="profDel" data-id="${k}" data-v="${i}" aria-label="删除">✕</button></div>`).join('')}
@@ -321,12 +321,12 @@ function profileForm(keep){
    <button class="btn block" type="submit">保存</button></form>`);
   const ai=document.getElementById('pf_ava');
   if(ai) ai.onchange=async e=>{ const f=e.target.files[0]; if(!f) return; profDraft.intro=document.getElementById('pf_intro').value; toast('正在上传头像…');
-    try{ const data=await squareJpg(f,480); const r=await api('admin/photo',{data}); profDraft.avatar=r.id; }catch(err){ toast('头像上传失败：'+err.message); } profileForm(true); };
+    try{ const data=await squareJpg(f,480); const r=await api('admin/photo',{data}); profDraft.avatar=r.id; }catch(err){ toast('头像上传失败：'+err.message); } shopProfileForm(true); };
   for(const k of ['shop','bna']){ const inp=document.getElementById('pf_'+k); if(!inp) continue;
     inp.onchange=async e=>{ profDraft.intro=document.getElementById('pf_intro').value; const files=[...e.target.files].slice(0,PROF_MAX[k]-profDraft[k].length); if(!files.length) return;
       toast(`正在上传 ${files.length} 张照片…`);
       for(const f of files){ try{ const data=await shrink(f,1200); const r=await api('admin/photo',{data}); profDraft[k].push(r.id); }catch(err){ toast('有一张照片上传失败：'+err.message); } }
-      profileForm(true); }; }
+      shopProfileForm(true); }; }
 }
 
 // Head shot: centre square of the photo, 480 x 480 JPEG (about 40 KB).

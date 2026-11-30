@@ -25,9 +25,9 @@ document.addEventListener('click',async e=>{
   if(a==='chartShop'){ chartShopSheet(id); return; }
   if(a==='chartMode'){ chartMode=v; render(); return; }
   if(a==='photoView'){ photoSheet(id); return; }
-  if(a==='profileEdit'){ chartReturn=null; profileForm(); return; }
-  if(a==='profAvaDel'){ profDraft.intro=document.getElementById('pf_intro').value; profDraft.avatar=null; profileForm(true); return; }
-  if(a==='profDel'){ profDraft.intro=document.getElementById('pf_intro').value; profDraft[id].splice(+v,1); profileForm(true); return; }
+  if(a==='profileEdit'){ chartReturn=null; shopProfileForm(); return; }
+  if(a==='profAvaDel'){ profDraft.intro=document.getElementById('pf_intro').value; profDraft.avatar=null; shopProfileForm(true); return; }
+  if(a==='profDel'){ profDraft.intro=document.getElementById('pf_intro').value; profDraft[id].splice(+v,1); shopProfileForm(true); return; }
   if(a==='go'){ closeSheet(); if(view==='scan'){ scanCode=null; scanResult=null; try{history.replaceState(null,'',location.pathname+location.search)}catch(_){} } goView(v); render(); window.scrollTo(0,0); return; }
   if(a==='back'){ closeSheet(); if(view==='scan'){ scanCode=null; scanResult=null; try{history.replaceState(null,'',location.pathname+location.search)}catch(_){} } if(view==='course') syncCourse(); view=navStack.pop()||'home'; if(view==='admin'&&!isAdmin) view='home'; render(); window.scrollTo(0,0); return; }
   if(a==='editScan'){ scanForm(id,b.dataset.ph); return; }
