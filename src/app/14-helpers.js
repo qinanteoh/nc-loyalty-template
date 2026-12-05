@@ -34,6 +34,16 @@ let scanCode=null, scanResult=null, scanBad=false;
 const parseD=x=>{const [y,m,d]=String(x||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1).getTime()};
 const today=()=>dt(Date.now());
 const DEFAULT_TYPES=[{id:'t10',n:'10+1 Program',mode:'count',total:11,kind:'10+1',tw:1},{id:'t30',n:'30 天 Program',mode:'count',total:30,kind:'30',tw:3},{id:'tdp',n:'Daily Pass',mode:'daily',total:null,kind:'daily',tw:0}];
+/* Card title shown to members: only the card itself, e.g. 10+1 卡、30 天卡、Yoga 卡 (no "NCP 卡 · 第 N 张").
+   Built in the chosen language here, so the translator leaves it alone. */
+function cardLabel(c){
+  const raw=String(c.name||'').trim(), base=raw.replace(/\s*program$/i,'').trim()||raw;
+  const L=typeof LANG==='string'?LANG:'zh';
+  const days=base.match(/^(\d+)\s*天$/);
+  if(days) return nt(L==='en'?days[1]+'-day card':L==='ms'?'Kad '+days[1]+' hari':days[1]+' 天卡');
+  if(/卡|card|kad|pass/i.test(base)) return nt(base);
+  return nt(L==='en'?base+' card':L==='ms'?'Kad '+base:base+(/[\u4e00-\u9fff]$/.test(base)?'卡':' 卡'));
+}
 const cardTypes=()=>(S.rules&&S.rules.cardTypes&&S.rules.cardTypes.length)?S.rules.cardTypes:DEFAULT_TYPES;
 /* 等级规则：每张卡有「等级分」（默认 10+1 = 1 分、30 天 = 3 分、Daily Pass = 0）。App 里开过的卡 + 以前买过的卡一起算。
    等级分超过 gold → Gold，超过 platinum → Platinum。每家店可以自己设，或跟上线。 */
@@ -98,7 +108,7 @@ function cardBlock(c,admin){
   }
   const second=k.daysLeft!=null?`<div><span class="num big">${k.daysLeft}</span><span class="sub">剩余天数（到期 ${k.end}）</span></div>`:`<div><span class="num big">${k.used}</span><span class="sub">已打卡次数</span></div>`;
   const payLine=admin?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${payTag(c)}${c.paid&&c.payMethod?`<span class="sub">${esc(c.payMethod)}${c.paidNote?' · '+esc(c.paidNote):''}</span>`:''}</div>`:'';
-  return `<div class="ncp ${k.status}">${payLine}<div class="ncp-h"><div><b>${k.daily?'Daily Pass':`NCP 卡 · 第 ${cardNo(c)} 张 · ${esc(c.name)}`}</b><div class="sub">${esc(c.start)} 开始${k.end?' · 到期 '+k.end:''}</div></div><span class="badge ${bcls}">${lab}</span></div>
+  return `<div class="ncp ${k.status}">${payLine}<div class="ncp-h"><div><b>${k.daily?'Daily Pass':cardLabel(c)}</b><div class="sub">${esc(c.start)} 开始${k.end?' · 到期 '+k.end:''}</div></div><span class="badge ${bcls}">${lab}</span></div>
   ${k.daily?`<div class="promo" style="padding:10px 14px"><span class="plus num" style="font-size:22px">+${ckPts(c.phone)}</span><span>每次打卡由教练核准后<b>加 ${ckPts(c.phone)} 分</b></span></div>
   <div class="ncp-stats"><div><span class="num big">∞</span><span class="sub">不限次数</span></div><div><span class="num big">${k.used}</span><span class="sub">已打卡次数${k.pend?`（<b>${k.pend}</b> 次等待核准）`:''}</span></div></div>`
   :`${k.status==='active'?`<div class="promo" style="padding:10px 14px"><span class="plus num" style="font-size:22px">+${ckPts(c.phone)}</span><span>每次打卡<b>自动加 ${ckPts(c.phone)} 分</b>（每日消费积分），不用申请</span></div>`:''}
