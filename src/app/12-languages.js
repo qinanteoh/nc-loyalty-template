@@ -1,7 +1,8 @@
 /* ---------- languages ---------- */
 const I18N=__I18N__;
 const LANGS=[['zh','中文'],['en','English'],['ms','Bahasa Melayu']];
-let LANG=(()=>{try{return localStorage.getItem('vw_lang')||'zh'}catch(e){return 'zh'}})();
+// First visit: the member app opens in English (customers switch on the sign-up page); the staff app in Chinese. A choice is remembered.
+let LANG=(()=>{const d=STAFF_APP?'zh':'en'; try{return localStorage.getItem('vw_lang')||d}catch(e){return d}})();
 const L=()=>LANG;
 const CJK=/[\u3400-\u9fff\uff01-\uff5e\u3000-\u303f]/;
 const NUMRE=/10\+1|\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|\d[\d,]*(?:\.\d+)?/g;

@@ -84,7 +84,8 @@ function loginView(){
       ${pinField('pin1','设定 4 位数密码')}${pinField('pin2','再输入一次')}
       <button class="btn block" type="submit">注册并登入</button></form>
       <button class="link" data-act="loginBack" style="margin-top:12px">换一个号码</button>`;
-  else if(loginStep==='staffwarn') body=`<p style="margin:0 0 10px"><b>这个号码（${esc(loginPhone)}）是「<span translate="no">${esc(loginShop||'')}</span>」的店长账号。</b></p>
+  else if(loginStep==='staffwarn') body=`<p style="margin:0 0 6px"><b>这个号码是店长的账号</b></p>
+      <p class="sub" style="margin:0 0 10px" translate="no">${esc(loginPhone)} · ${esc(loginShop||'')}</p>
       <p class="sub" style="margin:0 0 14px">店长请用店长专用链接登入，不要在这里注册会员。如果你也想当会员，可以继续注册。</p>
       <a class="btn block" href="/admin">去店长登入</a>
       <button class="btn ghost block" data-act="staffAsMember" style="margin-top:10px">我是顾客，继续注册会员</button>
@@ -106,7 +107,8 @@ function gateView(){
     <p class="sub" style="margin:4px 0 0">请等店里核准你的会员资料。核准后，你就可以进来看所有会员内容，手机也会收到通知。</p></div>
     <div class="sec" style="display:grid;gap:10px"><button class="btn block" data-act="recheck">我已经被核准了，进去看看</button><button class="link" data-act="logout">换一个号码登入</button></div>${gateFoot}`;
   const st=S.settings||{};
-  return `<div class="joinshop"><span class="sub">你正在加入</span><b translate="no">${esc(brand().name)}</b>${st.address?`<span class="sub" translate="no">${ic('pin',14)} ${esc(st.address)}</span>`:''}</div><div class="scan-ok">${logo}<h2 style="font-family:var(--f-display);font-size:28px">欢迎来到 ${nt(brand().name)}</h2>
+  const langRow=`<div class="langrow" translate="no">${LANGS.map(([k,l])=>`<button class="chip ${LANG===k?'on':''}" data-act="setLang" data-v="${k}">${l}</button>`).join('')}</div>`;
+  return `${langRow}<div class="joinshop"><span class="sub">你正在加入</span><b translate="no">${esc(brand().name)}</b>${st.address?`<span class="sub" translate="no">${ic('pin',14)} ${esc(st.address)}</span>`:''}</div><div class="scan-ok">${logo}<h2 style="font-family:var(--f-display);font-size:28px">欢迎来到 ${nt(brand().name)}</h2>
     <p class="sub" style="margin:4px 0 0">这里是会员专属。<b>第一次来？</b>输入手机号码按「下一步」注册，店里核准后就可以进来。</p><p class="sub" style="margin:4px 0 0">已经是会员？输入号码登入。</p></div>${(()=>{ const j=joining; joining=false; const lv=loginView(); joining=j; return lv; })()}${gateFoot}`;
 }
 function vMe(){

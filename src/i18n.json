@@ -1,4 +1,52 @@
 {
+"你正在加入": [
+"You are joining",
+"Anda menyertai"
+],
+"我的卡": [
+"My cards",
+"Kad saya"
+],
+"详细 →": [
+"Details →",
+"Butiran →"
+],
+"天": [
+"days",
+"hari"
+],
+"{0} 开始 · 到期 {1}": [
+"Starts {0} · Expires {1}",
+"Mula {0} · Tamat {1}"
+],
+"这个号码是店长的账号": [
+"This number belongs to a store manager",
+"Nombor ini milik pengurus kedai"
+],
+"店长请用店长专用链接登入，不要在这里注册会员。如果你也想当会员，可以继续注册。": [
+"Store managers please log in with the staff link instead of signing up here. If you also want to be a member, you can continue.",
+"Pengurus kedai sila log masuk dengan pautan kakitangan, bukan mendaftar di sini. Jika anda juga mahu menjadi ahli, anda boleh teruskan."
+],
+"去店长登入": [
+"Go to staff login",
+"Ke log masuk kakitangan"
+],
+"我是顾客，继续注册会员": [
+"I'm a customer, continue to sign up",
+"Saya pelanggan, teruskan mendaftar"
+],
+"每次打卡要店里核准": [
+"Each visit needs shop approval",
+"Setiap lawatan perlu kelulusan kedai"
+],
+"今天已打卡": [
+"Checked in today",
+"Sudah daftar masuk hari ini"
+],
+"今天已打 {0} 次": [
+"checked in {0} today",
+"{0} kali hari ini"
+],
 "从": [
 "From",
 "Dari"
@@ -694,10 +742,6 @@
 "按下方中间的「扫码打卡」，扫柜台的二维码": [
 "Tap “Scan QR” at the bottom and scan the QR code at the counter",
 "Tekan “Imbas QR” di bawah dan imbas kod QR di kaunter"
-],
-"今天已打 {0} 次": [
-"checked in {0} today",
-"{0} kali hari ini"
 ],
 "再打一次卡（今天已打 {0} 次）": [
 "Check in again ({0} today)",

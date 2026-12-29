@@ -1,6 +1,14 @@
 # Translation table: (中文, English, Bahasa Melayu)
 # {0} {1} ... stand for numbers or dates in the same order as the Chinese text.
 T = [
+# ---------- new layout (member home, sign-up page) ----------
+("你正在加入", "You are joining", "Anda menyertai"), ("我的卡", "My cards", "Kad saya"), ("详细 →", "Details →", "Butiran →"), ("天", "days", "hari"),
+("{0} 开始 · 到期 {1}", "Starts {0} · Expires {1}", "Mula {0} · Tamat {1}"),
+("这个号码是店长的账号", "This number belongs to a store manager", "Nombor ini milik pengurus kedai"),
+("店长请用店长专用链接登入，不要在这里注册会员。如果你也想当会员，可以继续注册。", "Store managers please log in with the staff link instead of signing up here. If you also want to be a member, you can continue.", "Pengurus kedai sila log masuk dengan pautan kakitangan, bukan mendaftar di sini. Jika anda juga mahu menjadi ahli, anda boleh teruskan."),
+("去店长登入", "Go to staff login", "Ke log masuk kakitangan"), ("我是顾客，继续注册会员", "I'm a customer, continue to sign up", "Saya pelanggan, teruskan mendaftar"),
+("每次打卡要店里核准", "Each visit needs shop approval", "Setiap lawatan perlu kelulusan kedai"), ("今天已打卡", "Checked in today", "Sudah daftar masuk hari ini"),
+("今天已打 {0} 次", "Checked in {0} times today", "Daftar masuk {0} kali hari ini"),
 # ---------- single words / short labels ----------
 ("从", "From", "Dari"), ("到", "To", "Hingga"), ("是", "Yes", "Ya"), ("否", "No", "Tidak"),
 ("日", "Sun", "Ahd"), ("一", "Mon", "Isn"), ("二", "Tue", "Sel"), ("三", "Wed", "Rab"), ("四", "Thu", "Kha"), ("五", "Fri", "Jum"), ("六", "Sat", "Sab"),

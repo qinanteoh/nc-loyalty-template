@@ -1,6 +1,6 @@
 
 /* ---------- languages: 中文 / English / Bahasa Melayu ---------- */
-var LANG = (function(){ try{ var l = localStorage.getItem("h21_lang"); if(l==="zh"||l==="en"||l==="ms") return l; }catch(e){} return "zh"; })();
+var LANG = (function(){ try{ var l = localStorage.getItem("h21_lang") || localStorage.getItem("vw_lang"); if(l==="zh"||l==="en"||l==="ms") return l; }catch(e){} return "zh"; })();
 var I18N = {
 "要教练开通":["Ask your coach to open","Minta jurulatih buka"],
 "你已经读完前 {0} 天，做得很好！第 {1} 天起，要教练开通后才能继续读。":["Great job finishing the first {0} days! From day {1}, your coach needs to open the rest for you.","Syabas, anda sudah habis {0} hari pertama! Mulai hari {1}, jurulatih perlu membukanya untuk anda."],
