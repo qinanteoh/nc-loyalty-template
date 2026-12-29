@@ -23,6 +23,8 @@ function render(){
   const jb=document.getElementById('joinbox'); if(jb&&window.QRCode){ new QRCode(jb,{text:joinLink(),width:440,height:440,colorDark:'#561226',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
   const qb=document.getElementById('qrbox'); if(qb&&qrLink()&&window.QRCode){ new QRCode(qb,{text:qrLink(),width:440,height:440,colorDark:'#561226',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
   const rd=document.getElementById('repDate'); if(rd) rd.onchange=e=>{ if(e.target.value){ reportDate=e.target.value; render(); } };
+  const rf=document.getElementById('repFrom'); if(rf) rf.onchange=e=>{ if(e.target.value){ reportFrom=e.target.value; render(); } };
+  const rt=document.getElementById('repTo'); if(rt) rt.onchange=e=>{ if(e.target.value){ reportTo=e.target.value; render(); } };
   const qm=document.getElementById('qm'); if(qm) qm.onchange=e=>run(()=>putSettings({...S.settings,qrMode:e.target.value}),'打卡方式已更新');
   if(view==='scan') setTimeout(autoScanCheckin,0);
   const vs=document.getElementById('vsel'); if(vs) vs.onchange=e=>setAdminView(e.target.value);

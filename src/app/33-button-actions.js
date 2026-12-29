@@ -93,7 +93,10 @@ document.addEventListener('click',async e=>{
   if(a==='coursePreview'){ courseAdmin=true; goView('course'); render(); window.scrollTo(0,0); return; }
   if(a==='csheet'){ courseSheet(id); return; }
   if(a==='courseOpen'){ b.disabled=true; await run(()=>api('admin/courseOpen',{phone:id,open:v==='1'}),v==='1'?'课程已开通，已通知会员':'已收回'); return; }
-  if(a==='repDay'){ reportDate=v; render(); return; }
+  if(a==='repDay'){ reportDate=v; reportMode='day'; render(); return; }
+  if(a==='repRange'){ reportMode='range'; render(); return; }
+  if(a==='repXls'){ exportCheckinXls(v,v); return; }
+  if(a==='repXlsRange'){ const r=repRange(); exportCheckinXls(r.from,r.to); return; }
   if(a==='repPdf'){ shareReportPdf(); return; }
   if(a==='statRange'){ statRange=+v; if(statRange===0){ const r={from:dt(parseD(today())-29*DAY),to:today()}; statFrom=statFrom||r.from; statTo=statTo||r.to; } render(); return; }
   if(a==='cardFilter'){ cardFilter=v; render(); return; }

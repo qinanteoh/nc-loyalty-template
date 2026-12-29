@@ -388,3 +388,4 @@ table.wf{border-collapse:collapse;font-size:15px;min-width:100%}
 .arow .tx .cl span,.arow .tx .cl b,.arow.mline .tx span span{display:inline}.mcard.flat+.shopaddr{margin-top:10px}
 a.btn{text-decoration:none}
 .langrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
+.row2>.field{min-width:0}.row2 input[type=date]{min-width:0;width:100%;box-sizing:border-box}
