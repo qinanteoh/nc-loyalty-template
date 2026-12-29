@@ -3,9 +3,11 @@ function vAdmin(){
   const pend=S.requests.filter(r=>r.status==='pending').length+pendMembers().length;
   let tabs=[['requests',`审核${pend?' ('+pend+')':''}`],['notify','通知'],['rewards','礼物'],['tasks','任务'],['report','打卡报告'],['stats','每日统计'],['members','会员'],['course','课程'],['health','健康'],['cards','NCP卡'],['branch','分店'],['chart','店长图'],['home','首页']];
   if(isOperator()) tabs=tabs.filter(([k])=>!['notify','rewards','tasks','home'].includes(k));
-  if(!tabs.some(([k])=>k===adminTab)) adminTab='requests';
+  if(adminTab!=='menu'&&!tabs.some(([k])=>k===adminTab)) adminTab='menu';
   let body='';
-  if(adminTab==='requests'){
+  if(adminTab==='menu'){
+    body=adminMenu(pend);
+  } else if(adminTab==='requests'){
     const list=S.requests.filter(r=>qMatch(r.name,r.phone)).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.ts-a.ts).slice(0,40);
     const pm=pendMembers().filter(m=>qMatch(m.name,m.phone));
     body=adminPushCard()+qBox()+(pm.length?`<div class="sec-h" style="margin-top:6px"><h2>新会员等待核准（${pm.length}）</h2></div><div class="list" style="margin-bottom:18px">${pm.map(m=>`<div class="arow"><div class="tx"><b>${nt(m.name)}</b><span>${esc(m.phone)} · 注册于 ${dt(m.regTs||Date.now())}</span></div><div style="display:flex;gap:6px"><button class="btn sm danger" data-act="rejectMember" data-id="${esc(m.id)}">拒绝</button><button class="btn sm ok" data-act="approveMember" data-id="${esc(m.id)}">核准</button></div></div>`).join('')}</div><div class="sec-h"><h2>兑换 / 赚分 / 续卡 / 课程申请</h2></div>`:'')+(list.length?`<div class="list">${list.map(r=>`<div class="arow"><div class="tx"><b>${({redeem:'兑换',earn:'赚分',renew:'续卡',checkin:'打卡',course:'课程'})[r.type]} · ${nt(r.title)}</b><span>${nt(r.name)} · ${esc(r.phone)} · ${dt(r.ts)}${r.note?' · '+esc(r.note):''}</span></div>
@@ -23,12 +25,7 @@ function vAdmin(){
     body=`<button class="btn block" data-act="editTask" style="margin-bottom:12px">${ic('plus',18)} 新增赚分任务</button>
       ${S.tasks.length?`<div class="list">${activeTasksAll().map(t=>`<button class="arow" data-act="editTask" data-id="${esc(t.id)}" style="text-align:left"><span class="ph" style="background:var(--wine-soft);color:var(--wine);display:grid;place-items:center">${ic(t.icon||'star',22)}</span><div class="tx"><b>${nt(nameOf(t))}</b><span><span class="num">+${fmt(t.points)}</span> · ${nt(subOf(t))}${t.active===false?' · 已停用':''}</span></div>${ic('cog',18)}</button>`).join('')}</div>`:'<div class="empty">还没有任务。</div>'}`;
   } else if(adminTab==='members'){
-    const q=memberQ.trim().toLowerCase();
-    const list=S.members.filter(m=>qMatch(m.name,m.phone)).sort((a,b)=>totalPts(b)-totalPts(a));
-    body=`<div class="btnrow" style="justify-content:flex-start;margin-bottom:12px"><button class="btn sm" data-act="exportPdf">导出 PDF 报表</button><button class="btn sm ghost" data-act="exportCsv">导出 Excel</button></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px"><div class="qbox" style="flex:1;margin:0">${ic('search',18)}<input class="inp" id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜索名字或电话" value="${esc(memberQ)}"></div><button class="btn" data-act="editMember">${ic('plus',18)}</button></div>
-      ${list.length?`<div class="list">${list.map(m=>`<div class="arow mem"><div class="tx"><b>${nt(m.name)} <span class="tier ${esc(m.tier)}">${esc(m.tier)}</span>${tierInfo(m).manual?' <span class="badge pending">手动</span>':''}${m.pending?' <span class="badge pending">待核准</span>':''}${dpTag(m.phone)}</b><span>${esc(m.phone)} · <span class="num">${fmt(totalPts(m))}</span> pts</span>${(st=>`<span style="display:block">共 ${st.nCards} 张卡 · 累计打卡 ${st.nCheckins} 次${st.last?' · 最近 '+st.last:''}${st.curInfo&&st.curInfo.status==='active'?` · 目前第 ${st.nCards?cardNo(st.cur):0} 张剩 ${st.curInfo.left} 次`:''}${unpaidOf(m.phone)?` · <b style="color:var(--warn)">未付款 ${unpaidOf(m.phone)} 张</b>`:''}</span>`)(memberStats(m))}</div>
-        <div class="btnrow"><button class="btn sm ghost" data-act="editMember" data-id="${esc(m.id)}">编辑</button><button class="btn sm ghost" data-act="ncp" data-id="${esc(m.id)}">NCP卡</button><button class="btn sm ghost" data-act="hsheet" data-id="${esc(m.id)}">健康表</button><button class="btn sm ghost" data-act="memberMove" data-id="${esc(m.id)}">换店</button><button class="btn sm" data-act="addPts" data-id="${esc(m.id)}">加/减分</button></div></div>`).join('')}</div>`:(q?noMatch():VIEW.own?'<div class="empty">还没有会员。按 + 新增会员。</div>':'<div class="empty">这家店还没有会员。</div>')}`;
+    body=memberOpen&&S.members.some(m=>m.id===memberOpen)?memberPage(S.members.find(m=>m.id===memberOpen)):memberList();
   } else if(adminTab==='notify'){
     const P=S.push||{devices:0,members:0};
     body=`<div class="card"><b style="display:block;font-size:20px;margin-bottom:6px">发公告给全部会员</b>
@@ -116,9 +113,9 @@ function vAdmin(){
       <button class="btn block" type="submit">保存首页</button></form>`;
   }
   if((adminTab==='rewards'||adminTab==='tasks')&&followOn(adminTab)) body=`<div class="note-hq"><span>${adminTab==='rewards'?'礼物':'任务'}现在跟上线：</span>${nt(followFrom(adminTab))}<br><span>要自己设，到「分店」→「本店设定」改成「自己设」。</span></div>`+body;
-  return `<div class="sec-h"><h2 style="font-family:var(--f-display);font-size:30px">管理后台</h2><button class="link" data-act="adminLogout">退出管理</button></div>
-  ${branchBar()}
-  <div class="seg">${tabs.map(([k,l])=>`<button class="${adminTab===k?'on':''}" data-act="atab" data-v="${k}">${l}</button>`).join('')}</div>${body}`;
+  const title=adminTab==='menu'?'管理后台':(MENU_ITEMS[adminTab]||[])[1]||'';
+  return `<div class="sec-h"><h2 style="font-family:var(--f-display);font-size:30px">${title}</h2>${adminTab==='menu'?'<button class="link" data-act="adminLogout">退出登入</button>':''}</div>
+  ${branchBar()}${body}`;
 }
 const activeTasksAll=()=>S.tasks.slice().sort((a,b)=>(a.order??0)-(b.order??0));
 

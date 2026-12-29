@@ -7,6 +7,13 @@ export default {
       const im = url.pathname.match(/^\/(?:icon-(\d+)\.png|apple-touch-icon(?:-precomposed)?\.png|favicon\.ico)$/);
       // ?b=<branch> gives that branch's logo / home-screen name (members see their own shop).
       const qb = url.searchParams.get('b'), ib = okBranchId(qb) ? qb : HQ;
+      // Staff app icon: the shop's own logo with "ADMIN" (made in the browser when the logo is uploaded), else the default.
+      const ai = url.pathname.match(/^\/admin-icon-(\d+)\.png$/);
+      if (ai) {
+        const st = await settingsOf(new Store(env.DB), ib);
+        if (st.adminLogo && st.adminLogoOf === st.logo) { const p = await loadPhoto(env, st.adminLogo); if (p) return new Response(p.body, { headers: { 'content-type': p.type, 'cache-control': 'public, max-age=3600' } }); }
+        return new Response(b64ToBytes(ADMIN_ICONS[ai[1]] || ADMIN_ICONS['180']), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' } });
+      }
       if (im) {
         const st = await settingsOf(new Store(env.DB), ib);
         if (st.logo) {
@@ -18,7 +25,7 @@ export default {
       }
       if (url.pathname === '/manifest.webmanifest') {
         const st = await settingsOf(new Store(env.DB), ib);
-        return new Response(manifestFor(st, ib), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
+        return new Response(manifestFor(st, ib, url.searchParams.get('staff') === '1'), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
       }
       if (url.pathname.startsWith('/img/')) {
         const id = url.pathname.slice(5);
@@ -48,7 +55,9 @@ export default {
       }
       if (url.pathname === '/sw.js') return new Response(SW_JS, { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
       const b = brandOf((await new Store(env.DB).get('settings', 'home')) || {});
-      const page = HTML.replaceAll('{{NAME}}', escHtml(b.name)).replaceAll('{{SUB}}', escHtml(b.sub)).replaceAll('{{SHORT}}', escHtml(b.short));
+      const staffApp = /^\/admin\/?$/.test(url.pathname);
+      let page = HTML.replaceAll('{{NAME}}', escHtml(staffApp ? 'NC Loyalty Admin · ' + b.name : b.name)).replaceAll('{{SUB}}', escHtml(b.sub)).replaceAll('{{SHORT}}', escHtml(staffApp ? 'NC Loyalty Admin' : b.short));
+      if (staffApp) page = page.replace('href="/manifest.webmanifest"', 'href="/manifest.webmanifest?staff=1"').replace('href="/icon-180.png"', 'href="/admin-icon-180.png"').replace('href="/icon-64.png"', 'href="/admin-icon-64.png"');
       return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
     } catch (e) {
       if (String(e && e.message) === 'NO_DB') return fail('资料库还没连接：请在 Worker 设定里加上 D1 绑定，变量名称填 DB', 'no_db', 500);

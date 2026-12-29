@@ -1,7 +1,7 @@
 /* ---------- local prefs ---------- */
 let noticePhoto=null;
 let statRange=7, statFrom=null, statTo=null, cardFilter='all';
-let view='home', cat='all', adminTab='requests', memberQ='';
+let view='home', cat='all', adminTab='menu', memberQ='', memberOpen=null, memberFilter='all';
 // Admin name search: each admin page keeps its own search words.
 const adminQ={};
 const qOf=()=>String(adminTab==='members'?memberQ:(adminQ[adminTab]||'')).trim().toLowerCase();
@@ -9,7 +9,7 @@ function qMatch(name,phone){ const q=qOf(); if(!q) return true; const d=q.replac
   return String(name||'').toLowerCase().includes(q)||(d.length>=2&&String(phone||'').replace(/\D/g,'').includes(d)); }
 function qBox(){ return `<div class="qbox">${ic('search',18)}<input class="inp" id="aq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜索名字或电话" value="${esc(adminQ[adminTab]||'')}"></div>`; }
 const noMatch=()=>`<div class="empty"><span>找不到：</span><b>${esc(qOf())}</b></div>`;
-let myPhone=null, loginPhone='', loginStep='phone', loginName='';
+let myPhone=null, loginPhone='', loginStep='phone', loginName='', loginShop='';
 
 /* ---------- helpers ---------- */
 const me=()=>S.members.find(m=>m.phone===myPhone)||null;
@@ -103,7 +103,7 @@ function cardBlock(c,admin){
   if(!admin){
     if(k.status!=='active') btn=renewBtn(c.phone);
     else if(k.notStarted) btn=`<button class="btn block" disabled>${esc(c.start)} 开始</button>`;
-    else if(qrMode()!=='off'&&!(view==='scan'&&scanOk())) btn=`<div class="sub" style="text-align:center;padding:6px 0">${ic('camera',16)} 按下方中间的「扫码打卡」，扫柜台的二维码${k.todayN?` · 今天已打 ${k.todayN} 次`:''}</div>`;
+    else if(qrMode()!=='off'&&!(view==='scan'&&scanOk())) btn=k.todayN?`<div class="sub" style="text-align:center;padding:6px 0">${ic('check',16)} 今天已打 ${k.todayN} 次</div>`:'';
     else btn=`<button class="btn block" data-act="checkin" data-id="${esc(c.id)}">${ic('check',18)} ${k.todayN?'再打一次卡（今天已打 '+k.todayN+' 次）':'打卡'}</button>`;
   }
   const second=k.daysLeft!=null?`<div><span class="num big">${k.daysLeft}</span><span class="sub">剩余天数（到期 ${k.end}）</span></div>`:`<div><span class="num big">${k.used}</span><span class="sub">已打卡次数</span></div>`;

@@ -4,13 +4,17 @@ let live=true, isAdmin=false, loaded=false;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let token=ls.get('vw_token'), adminToken=ls.get('vw_admin');
+/* Two apps on one site: the member app (/) and the staff app (/admin).
+   The member app never sends the staff sign-in, so a manager's phone sees exactly what customers see;
+   the staff app never sends a member sign-in. */
+const STAFF_APP=/^\/admin\/?$/.test(location.pathname);
 // Branches: STAFF = who is signed in to the back office; VIEW = the branch being looked at (own = may change it);
 // TREE = own branch and every branch below; STAFFS = managers / operators of the viewed branch.
 let STAFF=null, VIEW={branch:'hq',own:true}, TREE=[], STAFFS=[], adminView=ls.get('vw_view');
 async function api(path,body){
-  const h={'content-type':'application/json'}; if(token) h['x-token']=token; if(adminToken) h['x-admin']=adminToken;
-  const vb=adminToken?adminView:ls.get('vw_branch'); if(vb) h['x-branch']=vb;
-  if(adminToken&&!token&&ls.get('vw_branch')) h['x-visit']=ls.get('vw_branch');
+  const h={'content-type':'application/json'};
+  if(STAFF_APP){ if(adminToken) h['x-admin']=adminToken; if(adminToken&&adminView) h['x-branch']=adminView; }
+  else { if(token) h['x-token']=token; const vb=ls.get('vw_branch'); if(vb) h['x-branch']=vb; }
   let r; try{ r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined}); }catch(e){ throw new Error('网络不稳定，请再试一次'); }
   const j=await r.json().catch(()=>({error:'系统暂时没有回应，请稍后再试'}));
   if(!r.ok||j.error){ const e=new Error(j.error||'请稍后再试'); e.code=j.code; throw e; }
@@ -46,8 +50,9 @@ const isRO=()=>isAdmin&&view==='admin'&&!VIEW.own;
 const isOperator=()=>isAdmin&&STAFF&&STAFF.role==='operator';
 const logoUrl=(sz=192)=>`/icon-${sz}.png?${curBranch()!=='hq'?'b='+curBranch()+'&':''}v=${encodeURIComponent((S.settings&&S.settings.logo)||'d')}`;
 // Home-screen name and icon follow the member's shop.
-function shopIcons(){ try{ const b=isAdmin?'hq':(S.branch||'hq'), q=b!=='hq'?'?b='+b:'';
+function shopIcons(){ try{ const b=STAFF_APP?((STAFF&&STAFF.branch)||'hq'):(S.branch||'hq'), q=(b!=='hq'?'?b='+b:'')+(STAFF_APP?(b!=='hq'?'&':'?')+'staff=1':'');
   const mf=document.querySelector('link[rel="manifest"]'); if(mf&&mf.getAttribute('href')!=='/manifest.webmanifest'+q) mf.setAttribute('href','/manifest.webmanifest'+q);
+  if(STAFF_APP){ const ap=document.querySelector('link[rel="apple-touch-icon"]'), u='/admin-icon-180.png'+(b!=='hq'?'?b='+b+'&':'?')+'v='+encodeURIComponent((S.settings&&S.settings.adminLogo)||'d'); if(ap&&ap.getAttribute('href')!==u) ap.setAttribute('href',u); return; }
   const ap=document.querySelector('link[rel="apple-touch-icon"]'); if(ap&&ap.getAttribute('href')!=='/icon-180.png'+q) ap.setAttribute('href','/icon-180.png'+q); }catch(e){} }
 async function refresh(){
   const j=await api('data'); lastRefresh=Date.now(); maybeUpdate(j.ver);

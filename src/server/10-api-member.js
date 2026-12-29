@@ -105,7 +105,7 @@ async function handleApi(req, env, path, ctx) {
   if (path === 'login/check') {
     const phone = cleanPhone(body.phone); if (!phone) return fail('请输入手机号码');
     const m = await s.get('members', phone);
-    if (!m) return json({ exists: false });
+    if (!m) { const st = await s.get('staff', phone); return json({ exists: false, staff: !!st, shop: st ? branchName(st.branch, await settingsOf(s, st.branch)) : null }); }
     const pin = await s.get('pins', phone);
     return json({ exists: true, hasPin: !!pin, name: m.name });
   }

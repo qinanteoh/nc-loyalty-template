@@ -47,11 +47,16 @@ document.addEventListener('click',async e=>{
   if(a==='pushOff'){ disablePush(); return; }
   if(a==='scanQR'){ openScanner(); return; }
   if(a==='cat'){ cat=v; render(); return; }
-  if(a==='atab'){ adminTab=v; render(); return; }
+  if(a==='atab'){ adminTab=v; memberOpen=null; view='admin'; window.scrollTo(0,0); render(); return; }
+  if(a==='memOpen'){ memberOpen=id; window.scrollTo(0,0); render(); return; }
+  if(a==='memClose'){ memberOpen=null; render(); return; }
+  if(a==='memFilter'){ memberFilter=v; render(); return; }
+  if(a==='azJump'){ const el=document.getElementById('L-'+v); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   if(a==='history'){ goView('me'); render(); document.getElementById('ledgerSec')?.scrollIntoView({block:'start'}); return; }
   if(a==='recheck'){ b.disabled=true; try{ await refresh(); }catch(_){ render(); } if(me()&&me().pending) toast('还在等店里核准，核准后会通知你'); return; }
   if(a==='logout'){ await unlinkPush(); try{ await api('logout',{}); }catch(_){} token=null; ls.set('vw_token',null); myPhone=null; loginStep='phone'; await refresh().catch(()=>render()); return; }
   if(a==='loginBack'){ loginStep='phone'; render(); return; }
+  if(a==='staffAsMember'){ loginStep='register'; render(); setTimeout(()=>document.getElementById('rname')?.focus(),50); return; }
   if(a==='adminLogin'){ openSheet(`<h3>店家登入</h3><form id="adminForm"><div class="field"><label for="aph">手机号码</label><input class="inp" id="aph" inputmode="tel" autocomplete="username"></div><div class="field"><label for="apw">密码</label><input class="inp" id="apw" type="password" autocomplete="current-password"></div><button class="btn block" type="submit">登入管理后台</button></form>`); setTimeout(()=>document.getElementById('apw')?.focus(),50); return; }
   if(a==='adminLogout'){ try{ await api('admin/logout',{}); }catch(_){} adminToken=null; ls.set('vw_admin',null); adminView=null; ls.set('vw_view',null); isAdmin=false; STAFF=null; view='home'; await refresh().catch(()=>render()); return; }
   if(a==='reward'){ const r=S.rewards.find(x=>x.id===id); if(r) rewardSheet(r); return; }
@@ -138,7 +143,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='prf'){ const body={intro:g('pf_intro'),shop:profDraft.shop,bna:profDraft.bna,avatar:profDraft.avatar}; closeSheet(); await run(()=>api('admin/profile',body),'已保存，所有店长都看得到了'); return; }
   if(f.id==='mpf'){ const p1=g('mp1'); if(p1.length<6) return toast('密码至少 6 个字'); if(p1!==g('mp2')) return toast('两次输入的密码不一样'); closeSheet(); await run(()=>api('admin/myPassword',{password:p1}),'密码已更新'); return; }
   if(f.id==='loginForm'){ loginPhone=g('ph').replace(/\D/g,''); if(!loginPhone) return toast('请输入手机号码');
-    try{ const r=await api('login/check',{phone:loginPhone}); if(!r.exists){ loginStep='register'; render(); setTimeout(()=>document.getElementById('rname')?.focus(),50); return; } loginName=r.name; loginStep=r.hasPin?'pin':'setpin'; render(); setTimeout(()=>document.getElementById('pin1')?.focus(),50); }
+    try{ const r=await api('login/check',{phone:loginPhone}); if(!r.exists&&r.staff){ loginShop=r.shop; loginStep='staffwarn'; render(); return; } if(!r.exists){ loginStep='register'; render(); setTimeout(()=>document.getElementById('rname')?.focus(),50); return; } loginName=r.name; loginStep=r.hasPin?'pin':'setpin'; render(); setTimeout(()=>document.getElementById('pin1')?.focus(),50); }
     catch(err){ toast(err.message); } return; }
   if(f.id==='pinForm'||f.id==='setPinForm'){ const p1=g('pin1'); if(!/^\d{4}$/.test(p1)) return toast('密码要是 4 个数字');
     if(f.id==='setPinForm'&&p1!==g('pin2')) return toast('两次输入的密码不一样');
@@ -169,7 +174,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='cf'){ const phone=f.dataset.phone; const t=+g('c_t'), d=+g('c_d')||null; if(!t||!g('c_s')) return toast('请填写次数和开始日期');
     const T0=cardTypes()[0], fresh={n:T0.n,t:T0.total||1,d:T0.days||'',s:today()}, ty=g('c_ty')==='x'?null:cardTypes()[+g('c_ty')];
     const paidNow=g('c_pay')==='1';
-    await run(()=>put('cards',null,{phone,name:g('c_n')||'NCP',kind:ty?ty.kind:'other',...(ty?{tw:+ty.tw||0}:{}),total:t,days:d,start:g('c_s'),ts:Date.now(),paid:paidNow,paidAt:paidNow?today():null}),paidNow?'新卡已开通（已付款）':'新卡已开通，记得收款后按「确认已付款」');
+    await run(()=>put('cards',null,{phone,name:g('c_n')||'NCP',kind:ty?ty.kind:'other',...(ty?{tw:+ty.tw||0}:{}),...(document.getElementById('c_old')&&document.getElementById('c_old').checked?{tw:0,migrated:true}:{}),total:t,days:d,start:g('c_s'),ts:Date.now(),paid:paidNow,paidAt:paidNow?today():null}),paidNow?'新卡已开通（已付款）':'新卡已开通，记得收款后按「确认已付款」');
     ['c_n','c_t','c_d','c_s'].forEach((x,i)=>{const el=document.getElementById(x); if(el) el.value=[fresh.n,fresh.t,fresh.d,fresh.s][i];}); return; }
   if(f.id==='payForm'){ const c=S.cards.find(x=>x.id===f.dataset.id); if(!c) return; const d={paid:true,paidAt:g('pa_d')||today(),paidAmount:g('pa_a').replace(/[^0-9.]/g,'')||null,payMethod:g('pa_m'),paidNote:g('pa_n')||null};
     ncpSheet(c.phone); await run(()=>patch('cards',c.id,d),'已确认付款 '+d.paidAt); return; }

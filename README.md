@@ -25,7 +25,7 @@
 
 ## 开始使用
 - **顾客的链接**：就是上面那个网址，发给顾客，或打印二维码。
-- **店家的链接**：网址后面加 `#admin`，例如 `https://happylife-club.你的名称.workers.dev/#admin`，输入你的 ADMIN_PASSWORD 进入后台。
+- **店家的链接**：网址后面加 `/admin`，例如 `https://happylife-club.你的名称.workers.dev/admin`，输入你的 ADMIN_PASSWORD 进入后台。
 - 第一次进后台，请到 **管理 → 首页 → 俱乐部资料**：
   - 改成你的 **俱乐部名称**
   - 上传你的 **Logo**（会变成手机主画面的 App 图标）

@@ -6,13 +6,14 @@ const HTML = __HTML__;
 const SEED = __SEED__;
 const PHOTOS = __PHOTOS__;
 const ICONS = __ICONS__;
+const ADMIN_ICONS = __ADMIN_ICONS__; // staff app (/admin) home-screen icon
 const BRAND = __BRAND__;
 const brandOf = st => ({ name: (st && st.brandName) || BRAND.name, sub: (st && st.brandSub) || BRAND.sub, short: (st && st.brandShort) || BRAND.short });
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const manifestFor = (st, b0) => { const b = brandOf(st), q = b0 && b0 !== 'hq' ? '?b=' + b0 : ''; return JSON.stringify({
-  name: b.name, short_name: b.short, start_url: '/', display: 'standalone',
+const manifestFor = (st, b0, staff) => { const b = brandOf(st), q = b0 && b0 !== 'hq' ? '?b=' + b0 : ''; return JSON.stringify({
+  id: staff ? '/admin' : '/', name: staff ? 'NC Loyalty Admin · ' + b.name : b.name, short_name: staff ? 'NC Loyalty Admin' : b.short, start_url: staff ? '/admin' : '/', scope: staff ? '/admin' : '/', display: 'standalone',
   background_color: '#FBF5F3', theme_color: '#7A1E3A', lang: 'zh',
-  icons: [{ src: '/icon-192.png' + q, sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png' + q, sizes: '512x512', type: 'image/png' }]
+  icons: staff ? [{ src: '/admin-icon-192.png' + q, sizes: '192x192', type: 'image/png' }, { src: '/admin-icon-512.png' + q, sizes: '512x512', type: 'image/png' }] : [{ src: '/icon-192.png' + q, sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png' + q, sizes: '512x512', type: 'image/png' }]
 }); };
 
 const TZ_OFFSET_H = 8; // Malaysia / Singapore

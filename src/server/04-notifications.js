@@ -61,7 +61,7 @@ async function notifyAdmin(s, kind, v, branch) {
     const sender = await makeSenderKey(), cache = {}, T = ADMIN_TEXT[kind];
     for (const sub of subs) {
       const t = T[sub.lang] || T.zh;
-      const r = await sendPush(sub, { title: t[0], body: t[1](v), url: '/#admin', tag: 'adm-' + kind + '-' + Date.now() }, vapid, s.origin, sender, cache);
+      const r = await sendPush(sub, { title: t[0], body: t[1](v), url: '/admin', tag: 'adm-' + kind + '-' + Date.now() }, vapid, s.origin, sender, cache);
       if (r === 'gone') await s.del('pushsubs', sub.id);
     }
   } catch (e) {}

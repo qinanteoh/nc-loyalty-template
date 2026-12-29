@@ -1,46 +1,38 @@
 /* ---------- back navigation ---------- */
 let navStack=[];
 function goView(v){ v=v||'home'; if(v!==view){ navStack.push(view); if(navStack.length>30) navStack.shift(); } if(view==='course'&&v!=='course') syncCourse(); if(v==='course') primeCourse(); view=v; }
+/* Home: kept short on purpose. Member card, my cards (one line each), health journey, notices.
+   Gifts, tasks and the scan button live in the bottom menu, so they are not repeated here. */
 function vHome(){
-  const st=S.settings||{}; const m=me(); const src=imgSrc(st);
+  const st=S.settings||{}; const m=me();
   const near=m?activeRewards().filter(r=>r.points>avail(m))[0]:null;
   const pct=near?Math.min(100,Math.round(avail(m)/near.points*100)):100;
-  const promo=activeTasks().find(t=>t.promo);
+  const cs=m?cardsOf(m.phone):[], act=cs.filter(c=>cardInfo(c).status==='active'), show=act.length?act:cs.slice(0,1);
   return `
-  <section class="hero center ${src?'has-img':''}" ${src?`style="background-image:url('${esc(src)}')"`:''}>
-    <div class="eyebrow">${esc(st.eyebrow||'NC Loyalty Program')}</div>
-    <h1>${(st['title_'+LANG]&&LANG!=='zh'?nt(heroOf(st,'title')):esc(heroOf(st,'title')||'俱乐部积分奖励')).replace(/\n/g,'<br>')}<svg class="giftbox" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="4" fill="#E8B35A"/><rect x="5" y="18" width="54" height="12" rx="3" fill="#F3C978"/><rect x="28" y="18" width="8" height="40" fill="#FFF7F2"/><rect x="8" y="34" width="48" height="5" fill="#D9962B" opacity=".35"/><path d="M32 18c-4-10-16-12-16-4 0 5 9 5 16 4zM32 18c4-10 16-12 16-4 0 5-9 5-16 4z" fill="#FFF7F2" stroke="#E8B35A" stroke-width="2"/><circle cx="32" cy="18" r="4" fill="#F3C978"/></svg></h1>
-    <p>${st['sub_'+LANG]&&LANG!=='zh'?nt(heroOf(st,'sub')):esc(st.sub||'')}</p>
-    <svg class="coins" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"><circle cx="90" cy="90" r="56"/><circle cx="90" cy="90" r="40"/><circle cx="34" cy="40" r="16"/></g><text x="90" y="104" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="40" fill="currentColor" fill-opacity=".3">P</text></svg>
-  </section>
-  ${st.address?`<a class="shopaddr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.address)}" target="_blank" rel="noopener">${ic('pin',18)}<span translate="no">${esc(st.address)}</span></a>`:''}
-  <div class="card mcard">
+  <div class="card mcard flat">
   ${m?`<div class="mrow"><div><div class="mname">${nt(m.name)} <span class="tier ${esc(m.tier)}">${esc(m.tier)} · ${TIERS[m.tier]?.zh||''}</span>${dpTag(m.phone)}</div>
-      <div class="sub">可用积分 Available points</div>${tierProgress(m)?`<div class="sub" style="color:var(--gold);margin-top:4px">${tierProgress(m)}</div>`:''}</div>
+      <div class="sub">可用积分 Available points</div></div>
       <div class="pts num">${fmt(avail(m))}<small>pts</small></div></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="sub" style="margin-top:6px">${near?`再累积 <b class="num">${fmt(near.points-avail(m))}</b> 分即可兑换「${nt(nameOf(near))}」`:'所有礼物都可以兑换了！'}</div>`
-   :`<div class="mrow"><div><div class="mname">欢迎来到 NC 俱乐部</div><div class="sub">用手机号码免费注册，开始累积积分</div></div>
+      <div class="sub" style="margin-top:6px">${near?`再累积 <b class="num">${fmt(near.points-avail(m))}</b> 分即可兑换「${nt(nameOf(near))}」`:'所有礼物都可以兑换了！'}</div>
+      <button class="link sub" data-act="history" style="margin-top:6px">积分记录 →</button>`
+   :`<div class="mrow"><div><div class="mname">欢迎来到 ${nt(brand().name)}</div><div class="sub">用手机号码免费注册，开始累积积分</div></div>
       <button class="btn sm" data-act="go" data-v="me">登入 / 注册</button></div>`}
   </div>
-  ${m&&cardsOf(m.phone).length?`<div class="sec blk b-ncp"><div class="sec-h"><h2>我的 NCP 卡</h2></div>${(cardsOf(m.phone).filter(c=>cardInfo(c).status==='active').length?cardsOf(m.phone).filter(c=>cardInfo(c).status==='active'):cardsOf(m.phone).slice(0,1)).map(c=>cardBlock(c)).join('')}</div>`:''}
-  <div class="sec blk b-scan"><button class="scanbig" data-act="scanQR"><span class="bub">${ic('qr',32)}</span><span style="min-width:0"><b>扫码打卡</b><span>到店后按这里，扫柜台的二维码</span></span></button></div>
+  ${st.address?`<a class="shopaddr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.address)}" target="_blank" rel="noopener">${ic('pin',18)}<span translate="no">${esc(st.address)}</span></a>`:''}
   ${m&&m.pending?`<div class="sec">${pendingNote()}</div>`:''}
-  ${m&&!m.pending?healthBlock(m):''}
   ${unreadN()?`<div class="sec"><button class="newnote" data-act="notices">${ic('bell',22)}<span style="flex:1;min-width:0;text-align:left"><b>你有 ${unreadN()} 则新通知</b><span style="display:block" class="sub">${nt(nTitle((S.feed||[]).find(n=>n.ts>seenTs())||{}))}</span></span></button></div>`:''}
   ${['off','ios'].includes(pushState())?`<div class="sec">${pushCard()}</div>`:''}
-  <div class="sec quick">
-    <button class="q" data-act="go" data-v="earn"><span class="ic">${ic('bolt')}</span>赚积分</button>
-    <button class="q" data-act="go" data-v="shop"><span class="ic">${ic('gift')}</span>兑换商城</button>
-    <button class="q" data-act="go" data-v="me"><span class="ic">${ic('user')}</span>会员卡</button>
-    <button class="q" data-act="history"><span class="ic">${ic('history')}</span>积分记录</button>
-  </div>
-  ${promo?`<div class="sec promo"><div class="burst">${fmt(promo.points)}<small>POINTS</small></div><div style="min-width:0"><b>${nt(nameOf(promo))}</b><span class="sub">${nt(subOf(promo))}${promo.note?' · '+esc(promo.note):''}</span></div></div>`:''}
-  <div class="sec blk b-gift"><div class="sec-h"><h2>热门好礼</h2><button class="link" data-act="go" data-v="shop">全部礼物 →</button></div>
-    ${activeRewards().length?`<div class="hscroll">${activeRewards().slice(0,8).map(rewardCard).join('')}</div>`:`<div class="empty">还没有礼物。管理员可以在「管理」里添加。</div>`}</div>
-  <div class="sec blk b-task"><div class="sec-h"><h2>积分获取攻略</h2><button class="link" data-act="go" data-v="earn">更多 →</button></div>
-    <div class="list">${activeTasks().slice(0,3).map(taskRow).join('')||'<div class="empty">还没有赚分任务。</div>'}</div></div>
-  <div class="sec" style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center"><span class="sub">© ${nt(brand().name)} · ${esc(brand().sub)}</span>${isAdmin?'':'<button class="link sub" data-act="adminLogin">店家登入</button>'}</div>`;
+  ${show.length?`<div class="sec blk b-ncp"><div class="sec-h"><h2>我的卡</h2><button class="link" data-act="go" data-v="me">详细 →</button></div><div class="list">${show.map(cardMini).join('')}</div></div>`:''}
+  ${m&&!m.pending?healthBlock(m):''}
+  <div class="sec" style="text-align:center"><span class="sub">© ${nt(brand().name)} · ${esc(brand().sub)}</span></div>`;
+}
+// One line per card on the home page: name and what is left. Tap for the full card on 我的.
+function cardMini(c){
+  const k=cardInfo(c);
+  const left=k.daily?'每次打卡要店里核准':k.unl?(k.daysLeft!=null?`<span>剩</span> <b class="num">${k.daysLeft}</b> <span>天</span>`:'不限次'):`<span>剩</span> <b class="num">${k.left}</b> <span>次</span>${k.daysLeft!=null?` · <span>剩</span> <b class="num">${k.daysLeft}</b> <span>天</span>`:''}`;
+  const state=k.status==='done'?'<span class="badge rejected">已用完</span>':k.status==='expired'?'<span class="badge rejected">已过期</span>':k.notStarted?'<span class="badge pending">未开始</span>':k.todayN?`<span class="badge approved">今天已打卡</span>`:'';
+  return `<button class="arow cmini" data-act="go" data-v="me"><span class="ic">${ic('ticket',22)}</span><div class="tx"><b>${kindOf(c)==='daily'?'Daily Pass':cardLabel(c)}</b><span class="cl">${left}</span></div>${state}</button>`;
 }
 const taskOpts=t=>String(t.opts||'').split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8);
 const dayOfTs=ts=>{const d=new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -85,6 +77,11 @@ function loginView(){
       ${pinField('pin1','设定 4 位数密码')}${pinField('pin2','再输入一次')}
       <button class="btn block" type="submit">注册并登入</button></form>
       <button class="link" data-act="loginBack" style="margin-top:12px">换一个号码</button>`;
+  else if(loginStep==='staffwarn') body=`<p style="margin:0 0 10px"><b>这个号码（${esc(loginPhone)}）是「<span translate="no">${esc(loginShop||'')}</span>」的店长账号。</b></p>
+      <p class="sub" style="margin:0 0 14px">店长请用店长专用链接登入，不要在这里注册会员。如果你也想当会员，可以继续注册。</p>
+      <a class="btn block" href="/admin">去店长登入</a>
+      <button class="btn ghost block" data-act="staffAsMember" style="margin-top:10px">我是顾客，继续注册会员</button>
+      <button class="link" data-act="loginBack" style="margin-top:12px">换一个号码</button>`;
   else if(loginStep==='setpin') body=`<form id="setPinForm"><p style="margin:0 0 12px">${esc(loginName)}，第一次登入请设定你自己的 4 位数密码。</p>
       ${pinField('pin1','设定 4 位数密码')}${pinField('pin2','再输入一次')}
       <button class="btn block" type="submit">设定密码并登入</button></form>
@@ -96,12 +93,13 @@ function loginView(){
 }
 // What visitors and not-yet-approved members see: only the welcome, register / log in, or "waiting for approval".
 function gateView(){
-  const gateFoot=`<div class="sec" style="text-align:center"><button class="link sub" data-act="adminLogin">店家登入</button></div>`;
+  const gateFoot='';
   const m=me(), logo=`<img class="logo" src="${logoUrl()}" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:18px;margin:6px auto 10px;display:block">`;
   if(m) return `<div class="scan-ok">${logo}<h2 style="font-family:var(--f-display);font-size:28px">${nt(m.name)}，注册成功！</h2>
     <p class="sub" style="margin:4px 0 0">请等店里核准你的会员资料。核准后，你就可以进来看所有会员内容，手机也会收到通知。</p></div>
     <div class="sec" style="display:grid;gap:10px"><button class="btn block" data-act="recheck">我已经被核准了，进去看看</button><button class="link" data-act="logout">换一个号码登入</button></div>${gateFoot}`;
-  return `<div class="scan-ok">${logo}<h2 style="font-family:var(--f-display);font-size:28px">欢迎来到 ${nt(brand().name)}</h2>
+  const st=S.settings||{};
+  return `<div class="joinshop"><span class="sub">你正在加入</span><b translate="no">${esc(brand().name)}</b>${st.address?`<span class="sub" translate="no">${ic('pin',14)} ${esc(st.address)}</span>`:''}</div><div class="scan-ok">${logo}<h2 style="font-family:var(--f-display);font-size:28px">欢迎来到 ${nt(brand().name)}</h2>
     <p class="sub" style="margin:4px 0 0">这里是会员专属。<b>第一次来？</b>输入手机号码按「下一步」注册，店里核准后就可以进来。</p><p class="sub" style="margin:4px 0 0">已经是会员？输入号码登入。</p></div>${(()=>{ const j=joining; joining=false; const lv=loginView(); joining=j; return lv; })()}${gateFoot}`;
 }
 function vMe(){
@@ -117,7 +115,7 @@ function vMe(){
   <div class="sec">${pushCard()}</div>
   <div class="sec blk b-tier">${tierRulesCard(m)}</div>
   ${m.pending?'':healthBlock(m)}
-  <div class="sec blk b-ncp"><div class="sec-h"><h2>我的 NCP 卡</h2></div>${cardsOf(m.phone).map(c=>cardBlock(c)).join('')||'<div class="empty">还没有 NCP 卡。请联系教练开卡。</div>'}</div>
+  <div class="sec blk b-ncp"><div class="sec-h"><h2>我的卡</h2></div>${cardsOf(m.phone).map(c=>cardBlock(c)).join('')||'<div class="empty">还没有 NCP 卡。请联系教练开卡。</div>'}</div>
   <div class="sec blk b-task"><div class="sec-h"><h2>我的申请</h2></div>
     ${reqs.length?`<div class="card" style="padding:4px 14px">${reqs.slice(0,12).map(r=>`<div class="hist"><div style="min-width:0"><b style="font-size:18px">${({redeem:'兑换',earn:'赚分',renew:'续卡',checkin:'打卡',course:'课程'})[r.type]} ${nt(r.title)}</b><div class="sub">${dt(r.ts)}</div></div><div style="text-align:right">${r.type==='renew'||r.type==='course'?'':`<div class="num ${r.type==='redeem'?'d-minus':'d-plus'}">${r.type==='redeem'?'−':'+'}${fmt(r.points)}</div>`}<span class="badge ${r.status}">${({pending:'审核中',approved:'已通过',rejected:'未通过'})[r.status]}</span></div></div>`).join('')}</div>`:'<div class="empty">还没有申请记录。</div>'}</div>
   <div class="sec blk b-news" id="ledgerSec"><div class="sec-h"><h2>积分记录</h2></div>

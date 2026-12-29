@@ -46,7 +46,10 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/#notices';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if ('focus' in c) { c.postMessage({ type: url.indexOf('#admin') >= 0 ? 'open-admin' : 'open-notices' }); return c.focus(); } }
+    const staff = url.indexOf('admin') >= 0;
+    // Staff notices go to the staff app (/admin), member notices to the member app.
+    const c = list.find(x => 'focus' in x && new URL(x.url).pathname.startsWith('/admin') === staff);
+    if (c) { c.postMessage({ type: staff ? 'open-admin' : 'open-notices' }); return c.focus(); }
     return self.clients.openWindow(url);
   }));
 });`;

@@ -54,11 +54,25 @@ course_titles = json.dumps({l: [d[l]['t'] for d in days] for l in ('zh', 'en', '
 import re as _re
 srv = srv.replace('__PUSHLIB__', _re.sub(r'^export ', '', open(f'{root}/src/push.js').read(), flags=_re.M))
 icons = {str(n): base64.b64encode(open(f"{CONF['icons']}/icon-{n}.png",'rb').read()).decode() for n in (512,192,180,64)}
+# Staff app icon when a shop has not uploaded a logo: the default logo with a dark "ADMIN" band.
+# (A shop's own logo gets the same treatment in the browser, see adminIconFrom in 35-staff-app.js.)
+from PIL import Image as _I, ImageDraw as _D, ImageFont as _F
+import io as _io
+_lg = _I.open(f"{CONF['icons']}/icon-512.png").convert('RGB').resize((512, 512))
+_s = _lg.resize((384, 384), _I.LANCZOS); _base = _I.new('RGB', (512, 512))
+# logo 384 px wide at the top; its left and right edge columns are stretched out to the sides so they blend in
+_base.paste(_s.crop((0, 0, 1, 384)).resize((64, 384)), (0, 0)); _base.paste(_s.crop((383, 0, 384, 384)).resize((64, 384)), (448, 0)); _base.paste(_s, (64, 0))
+_d = _D.Draw(_base); _d.rectangle([0, 384, 512, 512], fill=(36, 20, 28))
+_f = _F.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc', 84, index=2)
+_bb = _d.textbbox((0, 0), 'ADMIN', font=_f); _d.text(((512 - (_bb[2] - _bb[0])) / 2 - _bb[0], 448 - (_bb[3] - _bb[1]) / 2 - _bb[1]), 'ADMIN', font=_f, fill=(240, 200, 110))
+def _png(n):
+    b = _io.BytesIO(); _base.resize((n, n), _I.LANCZOS).save(b, 'PNG'); return base64.b64encode(b.getvalue()).decode()
+admin_icons = {str(n): _png(n) for n in (512, 192, 180, 64)}
 brand_json = json.dumps(CONF['brand'], ensure_ascii=False)
 html = html.replace('__C21__', course_titles)
 html = html.replace('__BRAND__', brand_json).replace('__I18N__', json.dumps(json.load(open(f'{root}/src/i18n.json')), ensure_ascii=False))
 srv = srv.replace('__BRAND__', brand_json)
-srv = srv.replace('__ICONS__', json.dumps(icons))
+srv = srv.replace('__ICONS__', json.dumps(icons)).replace('__ADMIN_ICONS__', json.dumps(admin_icons))
 import hashlib as _h
 VER = _h.sha256((html + srv).encode()).hexdigest()[:12]
 html = html.replace('__VER__', VER); srv = srv.replace('__VER__', VER)

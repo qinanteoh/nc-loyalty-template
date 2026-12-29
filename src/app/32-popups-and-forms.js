@@ -83,6 +83,7 @@ function ncpSheet(phone){
     <div class="field"><label for="c_d">有效天数（留空 = 不限期）</label><input class="inp num" id="c_d" type="number" min="1" value="${keep?esc(keep.d):(cardTypes()[0].days||'')}"></div></div>
     <div class="field"><label for="c_pay">付款</label><select class="inp" id="c_pay"><option value="0">还没付款（之后再确认）</option><option value="1">今天已付款</option></select></div>
     <div class="field"><label for="c_s">开始日期</label><input class="inp" id="c_s" type="date" required value="${keep?esc(keep.s):today()}"></div>
+    <label class="chk"><input type="checkbox" id="c_old"><span><b>这是旧卡转入</b><span class="sub" style="display:block">用 App 之前买的卡还有剩：总次数或天数填剩下的就好。旧卡不算等级分（以前的卡请在「编辑」里填以前买过几张）。积分只在以后打卡时才加。</span></span></label>
     <button class="btn block" type="submit">开卡</button></form>`);
   reSheet=()=>ncpSheet(phone);
   document.getElementById('c_ty').onchange=e=>{const t=cardTypes()[+e.target.value]; if(!t) return; document.getElementById('c_n').value=t.n; document.getElementById('c_t').value=t.total||1; document.getElementById('c_d').value=t.days||''; document.getElementById('cf').dataset.kind=t.kind;};
