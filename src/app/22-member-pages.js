@@ -8,8 +8,15 @@ function vHome(){
   const near=m?activeRewards().filter(r=>r.points>avail(m))[0]:null;
   const pct=near?Math.min(100,Math.round(avail(m)/near.points*100)):100;
   const cs=m?cardsOf(m.phone):[], act=cs.filter(c=>cardInfo(c).status==='active'), show=act.length?act:cs.slice(0,1);
+  const src=imgSrc(st);
   return `
-  <div class="card mcard flat">
+  <section class="hero center ${src?'has-img':''}" ${src?`style="background-image:url('${esc(src)}')"`:''}>
+    <div class="eyebrow">${esc(st.eyebrow||'NC Loyalty Program')}</div>
+    <h1>${(st['title_'+LANG]&&LANG!=='zh'?nt(heroOf(st,'title')):esc(heroOf(st,'title')||'俱乐部积分奖励')).replace(/\n/g,'<br>')}<svg class="giftbox" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="4" fill="#E8B35A"/><rect x="5" y="18" width="54" height="12" rx="3" fill="#F3C978"/><rect x="28" y="18" width="8" height="40" fill="#FFF7F2"/><rect x="8" y="34" width="48" height="5" fill="#D9962B" opacity=".35"/><path d="M32 18c-4-10-16-12-16-4 0 5 9 5 16 4zM32 18c4-10 16-12 16-4 0 5-9 5-16 4z" fill="#FFF7F2" stroke="#E8B35A" stroke-width="2"/><circle cx="32" cy="18" r="4" fill="#F3C978"/></svg></h1>
+    <p>${st['sub_'+LANG]&&LANG!=='zh'?nt(heroOf(st,'sub')):esc(st.sub||'')}</p>
+    <svg class="coins" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"><circle cx="90" cy="90" r="56"/><circle cx="90" cy="90" r="40"/><circle cx="34" cy="40" r="16"/></g><text x="90" y="104" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="40" fill="currentColor" fill-opacity=".3">P</text></svg>
+  </section>
+  <div class="card mcard">
   ${m?`<div class="mrow"><div><div class="mname">${nt(m.name)} <span class="tier ${esc(m.tier)}">${esc(m.tier)} · ${TIERS[m.tier]?.zh||''}</span>${dpTag(m.phone)}</div>
       <div class="sub">可用积分 Available points</div></div>
       <div class="pts num">${fmt(avail(m))}<small>pts</small></div></div>
