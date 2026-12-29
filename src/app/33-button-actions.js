@@ -171,10 +171,12 @@ document.addEventListener('submit',async e=>{
     const nm=g('m_n'), tr=g('m_t')||null, p10=Math.max(0,parseInt(g('m_p10'),10)||0), p30=Math.max(0,parseInt(g('m_p30'),10)||0); closeSheet(); await run(()=>old?patch('members',old.id,{name:nm,tierOverride:tr,prior10:p10,prior30:p30}):put('members',phone,{name:nm,phone,tierOverride:tr,prior10:p10,prior30:p30,points:0,joined:dt(Date.now())}),'会员已保存'); return; }
   if(f.id==='pf'){ const m=S.members.find(x=>x.id===f.dataset.id); const v=parseInt(g('p_v'),10); if(!m||!v) return toast('请输入积分');
     const reason=g('p_r')||(v>0?'教练加分':'教练扣分'); closeSheet(); await run(()=>adjust(m.phone,v,reason),v>0?`已加 ${v} 分`:`已扣 ${-v} 分`); return; }
-  if(f.id==='cf'){ const phone=f.dataset.phone; const t=+g('c_t'), d=+g('c_d')||null; if(!t||!g('c_s')) return toast('请填写次数和开始日期');
+  if(f.id==='cf'){ const phone=f.dataset.phone, isOld=!!(document.getElementById('c_old')&&document.getElementById('c_old').checked);
+    const t=isOld?+g('c_lt'):+g('c_t'), d=(isOld?+g('c_ld'):+g('c_d'))||null, start=isOld?today():g('c_s');
+    if(isOld&&!t) return toast('请填写旧卡还剩几次'); if(!t||!start) return toast('请填写次数和开始日期');
     const T0=cardTypes()[0], fresh={n:T0.n,t:T0.total||1,d:T0.days||'',s:today()}, ty=g('c_ty')==='x'?null:cardTypes()[+g('c_ty')];
-    const paidNow=g('c_pay')==='1';
-    await run(()=>put('cards',null,{phone,name:g('c_n')||'NCP',kind:ty?ty.kind:'other',...(ty?{tw:+ty.tw||0}:{}),...(document.getElementById('c_old')&&document.getElementById('c_old').checked?{tw:0,migrated:true}:{}),total:t,days:d,start:g('c_s'),ts:Date.now(),paid:paidNow,paidAt:paidNow?today():null}),paidNow?'新卡已开通（已付款）':'新卡已开通，记得收款后按「确认已付款」');
+    const paidNow=isOld||g('c_pay')==='1'; // an old card was paid before
+    await run(()=>put('cards',null,{phone,name:g('c_n')||'NCP',kind:ty?ty.kind:'other',...(ty?{tw:+ty.tw||0}:{}),...(isOld?{tw:0,migrated:true}:{}),total:t,days:d,start,ts:Date.now(),paid:paidNow,paidAt:paidNow?today():null}),paidNow?'新卡已开通（已付款）':'新卡已开通，记得收款后按「确认已付款」');
     ['c_n','c_t','c_d','c_s'].forEach((x,i)=>{const el=document.getElementById(x); if(el) el.value=[fresh.n,fresh.t,fresh.d,fresh.s][i];}); return; }
   if(f.id==='payForm'){ const c=S.cards.find(x=>x.id===f.dataset.id); if(!c) return; const d={paid:true,paidAt:g('pa_d')||today(),paidAmount:g('pa_a').replace(/[^0-9.]/g,'')||null,payMethod:g('pa_m'),paidNote:g('pa_n')||null};
     ncpSheet(c.phone); await run(()=>patch('cards',c.id,d),'已确认付款 '+d.paidAt); return; }
