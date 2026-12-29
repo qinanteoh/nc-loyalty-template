@@ -76,7 +76,7 @@ async function handleApi(req, env, path, ctx) {
         const k = parseInt(n, 10);
         if (k >= 1 && k <= max && /^\d{4}-\d{2}-\d{2}$/.test(String(d)) && (!h.done[k] || d < h.done[k])) h.done[k] = d;
       }
-    } else { const err = healthEdit(h, body); if (err) return fail(err); }
+    } else { if (op === 'plan') return fail('只有教练可以开计划'); const err = healthEdit(h, body); if (err) return fail(err); }
     h.name = m.name; h.updated = Date.now();
     await s.put('health', m.id, h);
     return json({ ok: true, health: { id: m.id, ...h } });

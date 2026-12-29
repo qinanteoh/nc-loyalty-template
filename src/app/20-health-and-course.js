@@ -214,6 +214,7 @@ function healthBlock(m){
   return `<div class="sec blk b-health"><div class="sec-h"><h2>我的健康旅程</h2></div><div class="hgrid">
    <button class="dcard" data-act="go" data-v="course"><span class="eb">21 天课程 · <span class="num">${dn}/21</span></span><b>${nx?`<span>第 ${nx} 天</span>`+(nx>gateFor(m.phone).max?`<span style="display:block;font-size:16px;color:var(--warn,#B5761A)">${gateFor(m.phone).pending?'已申请，等教练开通':'要教练开通'}</span>`:`<span style="display:block" translate="no">${esc(dayTitle(nx))}</span>`):'全部完成！'}</b><span class="cprog"><i style="width:${Math.round(dn/21*100)}%"></i></span></button>
    <button class="dcard" data-act="go" data-v="health"><span class="eb" style="color:var(--k4)">健康检测表 · ${sc.length} 次</span><b>${last&&has(last.weight)?`<span class="num">${f1(last.weight,'weight')} kg</span>`:'新增第一次记录'}</b>${last&&first&&sc.length>1&&first!==last?`<span translate="no">${delta('weight',+first.weight,+last.weight)}</span>`:''}</button>
+   ${WP.homeCard(m)}
   </div></div>`;
 }
 function healthSheet(phone){

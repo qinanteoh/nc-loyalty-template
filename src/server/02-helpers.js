@@ -23,6 +23,22 @@ function healthEdit(h, body) {
     const i = h.scans.findIndex(x => x.id === sc.id);
     if (i >= 0) h.scans[i] = { ...sc, ts: h.scans[i].ts || Date.now() }; else { if (h.scans.length >= 300) return '记录太多了'; h.scans.push({ ...sc, ts: Date.now() }); }
     h.scans.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.ts || 0) - (b.ts || 0));
+  } else if (op === 'plan') {            // weight plan rounds (coach only; checked by the caller)
+    const rs = Array.isArray(body.rounds) ? body.rounds.slice(-30) : [];
+    const n = (v, lo, hi) => { const f = +v; return isFinite(f) ? Math.max(lo, Math.min(hi, f)) : 0; };
+    const okD = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+    h.plan = { ...(h.plan || {}), rounds: rs.filter(r => r && okD(r.date) && okD(r.scanDate)).map(r => ({ id: String(r.id || uid()).slice(0, 20), date: r.date, scanDate: r.scanDate,
+      mode: ['b', 'l', 'd'].includes(r.mode) ? r.mode : 'b', exInt: ['none', 'low', 'mid', 'high'].includes(r.exInt) ? r.exInt : 'none', exHrs: n(r.exHrs, 0, 12),
+      magic: Math.round(n(r.magic, 0, 9999)), level: Math.round(n(r.level, 0, 9999)), program: ['WLP', 'WGP', 'WMP'].includes(r.program) ? r.program : '' })) };
+  } else if (op === 'commit') {          // commitment letter: goal, "I agree", and the coach's details
+    const c = body.commit || {}, cur = (h.plan && h.plan.commit) || {}, t = (v, k) => String(v == null ? '' : v).trim().slice(0, k), out = { ...cur };
+    for (const k of ['goal', 'cdTime', 'cdVenue', 'cdFee']) if (c[k] !== undefined) out[k] = t(c[k], 200);
+    for (const k of ['start', 'cdDate']) if (c[k] !== undefined) out[k] = /^\d{4}-\d{2}-\d{2}$/.test(String(c[k])) ? c[k] : '';
+    if (c.agreed === true && !cur.agreed) { out.agreed = true; out.at = today(); }
+    h.plan = { ...(h.plan || {}), commit: out };
+  } else if (op === 'care') {            // customer care form (member or coach)
+    const j = JSON.stringify(body.care || {}); if (j.length > 8000) return '关怀表资料太多了';
+    h.care = JSON.parse(j);
   } else if (op === 'delScan') {
     h.scans = h.scans.filter(x => x.id !== String(body.id || ''));
   } else return '不明操作';

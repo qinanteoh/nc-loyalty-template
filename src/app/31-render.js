@@ -8,7 +8,7 @@ function render(){
   if(STAFF_APP){ if(view!=='course'||!courseAdmin) view='admin'; } else if(view==='admin') view='home';
   const locked=!STAFF_APP&&(!me()||me().pending);
   if(locked){ document.getElementById('cframe').hidden=true; app.innerHTML=top+gateView(); document.getElementById('tabs').hidden=true; if(reSheet) reSheet(); document.title=brand().name; return; }
-  const v=({home:vHome,earn:vEarn,shop:vShop,me:vMe,admin:vAdmin,scan:vScan,course:vCourse,health:vHealth}[view]||vHome)();
+  const v=({home:vHome,earn:vEarn,shop:vShop,me:vMe,admin:vAdmin,scan:vScan,course:vCourse,health:vHealth,plan:WP.vPlan}[view]||vHome)();
   const back=STAFF_APP?staffBack():view!=='home'?`<button class="backbar" data-act="back">${ic('back',20)} 返回上一页</button>`:'';
   const y=window.scrollY; app.innerHTML=top+back+v; window.scrollTo(0,y);
   const nav=document.getElementById('tabs'); nav.hidden=false;

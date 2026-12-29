@@ -187,8 +187,8 @@ function myPwForm(){
     <div class="field"><label for="mp2">再输入一次</label><input class="inp" id="mp2" type="password" autocomplete="new-password"></div><button class="btn block" type="submit">保存</button></form>`);
 }
 // What a person may press in the back office: downline branches are view-only; operators approve and check in.
-const VIEW_ACTS=new Set(['viewTier','viewCards','chartShop','photoView','chartMode','atab','go','back','close','adminLogout','cardFilter','courseFilter','coursePreview','csheet','hsheet','healthPdf','ncp','backNcp','exportCsv','exportDailyCsv','exportDailyPdf','exportPdf','repDay','repPdf','statRange','joinCopy','joinPoster','shopView','myPw','sfNext']);
-const OP_ACTS=new Set(['approve','reject','approveMember','rejectMember','staffCheckin','checkin','undoCheckin','courseOpen','editScan','editProfile','delScan']);
+const VIEW_ACTS=new Set(['viewTier','viewCards','chartShop','photoView','chartMode','atab','go','back','close','adminLogout','cardFilter','courseFilter','coursePreview','csheet','hsheet','healthPdf','ncp','backNcp','exportCsv','exportDailyCsv','exportDailyPdf','exportPdf','repDay','repPdf','statRange','joinCopy','joinPoster','shopView','myPw','sfNext','lang','setLang','notices','memOpen','memClose','memFilter','azJump','repRange','repXls','repXlsRange','wpOpen','wpTab']);
+const OP_ACTS=new Set(['approve','reject','approveMember','rejectMember','staffCheckin','checkin','undoCheckin','courseOpen','editScan','editProfile','delScan','wpStart','wpRenew','wpEdit','wpProfile','wpScan']);
 const HQ_ACTS=new Set(['editReward','delReward','editTask','delTask']);
 const followOn=k=>!!(S.rules&&S.rules.follow&&S.rules.follow[k]&&S.rules.follow[k].on);
 const followFrom=k=>(S.rules&&S.rules.follow&&S.rules.follow[k]&&S.rules.follow[k].from)||'';

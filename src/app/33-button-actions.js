@@ -10,6 +10,8 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.act, id=b.dataset.id, v=b.dataset.v;
   if(a==='close'){ if(e.target===b||b.tagName==='BUTTON') closeSheet(); return; }
   { const why=adminActWhy(a); if(why){ toast(why); return; } }
+  if(a==='wpOpen'){ WP.sheet(id); return; }
+  if(a.startsWith('wp')&&await WP.act(a,b)) return;
   if(a==='shopView'){ closeSheet(); await setAdminView(id); return; }
   if(a==='myPw'){ myPwForm(); return; }
   if(a==='staffEdit'){ staffForm(id); return; }
@@ -158,9 +160,9 @@ document.addEventListener('submit',async e=>{
   if(f.id==='adminForm'){ try{ const r=await api('admin/login',{phone:document.getElementById('aph').value,password:document.getElementById('apw').value}); adminToken=r.token; ls.set('vw_admin',adminToken); adminView=null; ls.set('vw_view',null); closeSheet(); view='admin'; await refresh(); toast('已登入管理后台'); }catch(err){ toast(err.message); } return; }
   if(f.id==='sf'){ const sc={id:f.dataset.id||undefined,date:g('s_date'),note:g('s_note')}; MET.forEach(x=>{ const el=document.getElementById('s_'+x.k); sc[x.k]=el?el.value.trim():''; });
     if(!MET.some(x=>has(sc[x.k]))) return toast('至少输入一项数字');
-    const ph=hFor; closeSheet(); await run(()=>saveHealthFor({op:'scan',scan:sc}),'记录已保存'); if(ph) healthSheet(ph); return; }
+    const ph=hFor; closeSheet(); await run(()=>saveHealthFor({op:'scan',scan:sc}),'记录已保存'); if(ph){ if(WP.backTo()===ph) WP.sheet(ph); else healthSheet(ph); } return; }
   if(f.id==='pfm'){ const pr={age:g('p_age'),height:g('p_height'),gender:g('p_gender'),program:g('p_program'),target:g('p_target'),birthday:g('p_birthday'),coach:g('p_coach'),sponsor:g('p_sponsor')};
-    const ph=hFor; closeSheet(); await run(()=>saveHealthFor({op:'profile',profile:pr}),'个人资料已保存'); if(ph) healthSheet(ph); return; }
+    const ph=hFor; closeSheet(); await run(()=>saveHealthFor({op:'profile',profile:pr}),'个人资料已保存'); if(ph){ if(WP.backTo()===ph) WP.sheet(ph); else healthSheet(ph); } return; }
   if(!isAdmin) return;
   if(f.id==='rf'){ const id=f.dataset.id||null; const old=S.rewards.find(x=>x.id===id)||{};
     const data={name:g('f_n'),en:g('f_en'),cat:g('f_c'),points:+g('f_p')||0,stock:g('f_s')===''?null:+g('f_s'),active:g('f_a')==='1',desc:g('f_d'),
