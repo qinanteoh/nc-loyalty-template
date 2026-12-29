@@ -9,7 +9,7 @@
   "points": [
    {
     "h": "神奇数字是你自己的号码",
-    "p": "「神奇数字」是你每天应该吃进的卡路里目标。",
+    "p": "卡路里是我们身体一天所需要的能量。「神奇数字」就是教练为你算出你一天吃多少卡路里，而能达到你想要的理想效果。",
     "list": [
      "不是人人通用的数字",
      "你的教练会帮你算出属于你自己的神奇数字",
@@ -893,7 +893,7 @@
   "points": [
    {
     "h": "Your magic number is yours alone",
-    "p": "Your \"magic number\" is your daily calorie target.",
+    "p": "Calories are the energy our body needs each day. Your \"magic number\" is how many calories a day your coach works out for you to eat, so that you get the ideal results you want.",
     "list": [
      "It isn't a one-size-fits-all number",
      "Your coach will work out your own magic number for you",
@@ -1777,7 +1777,7 @@
   "points": [
    {
     "h": "Nombor ajaib ialah nombor anda sendiri",
-    "p": "\"Nombor ajaib\" ialah sasaran kalori yang patut anda ambil setiap hari.",
+    "p": "Kalori ialah tenaga yang diperlukan oleh badan kita setiap hari. \"Nombor ajaib\" ialah berapa banyak kalori sehari yang dikira oleh jurulatih untuk anda makan, supaya anda mendapat hasil ideal yang diingini.",
     "list": [
      "Ia bukan nombor yang sama untuk semua orang",
      "Jurulatih anda akan mengira nombor ajaib khas untuk anda",
@@ -2657,31 +2657,31 @@
    "q": "你知道什么是「神奇数字」吗？",
    "opts": [
     "每个人都一样，大约每天 2000 kcal",
-    "教练为你个人算出的每日卡路里目标",
+    "教练为你算出你一天吃多少卡路里，而能达到你想要的理想效果",
     "吃得越少越好的数字"
    ],
    "a": 1,
-   "why": "神奇数字是你自己的号码。你的教练会帮你算出属于你自己的每日卡路里目标，每个人都不一样。"
+   "why": "卡路里是身体一天需要的能量；神奇数字就是教练为你算出你一天吃多少卡路里，而能达到你想要的理想效果。每个人的神奇数字都不一样。"
   },
   "en": {
    "q": "Do you know what a \"magic number\" is?",
    "opts": [
     "It's the same for everyone — about 2000 kcal a day",
-    "Your personal daily calorie target worked out by your coach",
+    "How many calories a day your coach works out for you to eat, so you get the ideal results you want",
     "A number where the less you eat, the better"
    ],
    "a": 1,
-   "why": "The magic number is yours alone. Your coach will work out your own daily calorie target — everyone's is different."
+   "why": "Calories are the energy your body needs each day; the magic number is how many calories a day your coach works out for you to eat, so that you get the ideal results you want. Everyone's magic number is different."
   },
   "ms": {
    "q": "Adakah anda tahu apa itu \"nombor ajaib\"?",
    "opts": [
     "Semua orang sama, kira-kira 2000 kcal sehari",
-    "Sasaran kalori harian peribadi yang dikira oleh jurulatih untuk anda",
+    "Berapa banyak kalori sehari yang dikira oleh jurulatih untuk anda makan, supaya anda mendapat hasil ideal yang diingini",
     "Nombor di mana semakin sedikit makan semakin baik"
    ],
    "a": 1,
-   "why": "Nombor ajaib ialah nombor anda sendiri. Jurulatih akan mengira sasaran kalori harian khas untuk anda; setiap orang berbeza."
+   "why": "Kalori ialah tenaga yang diperlukan badan setiap hari; nombor ajaib ialah berapa banyak kalori sehari yang dikira oleh jurulatih untuk anda makan, supaya anda mendapat hasil ideal yang diingini. Nombor ajaib setiap orang berbeza."
   }
  }
 }
